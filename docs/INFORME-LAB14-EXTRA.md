@@ -156,3 +156,31 @@ binarios no representan exactamente 0.10, y al sumar muchas líneas aparecen cé
 100 al mostrar (`formatPrice`). Es lo mismo que `DecimalField` en Django.
 
 ![](evidencias/cap07-orderTotal.png)
+
+## Paso 7 · createOrder (el «servidor»)
+
+```js
+export async function createOrder(payload, catalog) {
+  const errors = validateOrder(payload, catalog);                       // 1. revalida TODO
+  if (errors.length > 0) throw Object.assign(new Error("Pedido inválido"), { errors });
+  const { subtotal, shipping, total } = orderTotal(payload.lines, catalog);  // 2. recalcula con el catálogo
+  const lines = payload.lines.map(({ productId, qty }) => {             // price del navegador: ni se lee
+    const product = catalog.find((p) => p.id === productId);
+    return { productId, name: product.name, qty, unitPrice: product.price };
+  });
+  counter += 1;
+  return { id: `PED-${String(counter).padStart(4, "0")}`, status: "creado",
+           customer: { ...payload.customer }, payment: { method: payload.payment.method },
+           lines, subtotal, shipping, total };                          // payload.total nunca se usa
+}
+```
+
+`npm test -- createOrder` → **12/12 pasan**.
+
+**Ejemplo de alguien que llama a la API sin la pantalla:** manda por POST (aquí, llamando a `createOrder` desde Node) el
+Monitor 27 pulgadas curvo con `price: 1` y `total: 1`, esperando pagar S/ 0.01. La función responde con el pedido
+**PED-0001 por S/ 899.00**, con `unitPrice: 89900` del catálogo. Si además se inventa la cantidad (50 monitores cuando
+hay 2), responde `Pedido inválido` con `[{ field: "lines[0]", code: "stock" }]`. Nada de lo que decide el dinero o la
+validez del pedido sale del navegador.
+
+![](evidencias/cap08-createOrder.png)

@@ -1,0 +1,14 @@
+PS lab14-empresariales-extra> node --input-type=module -e 'import { createOrder } from "./src/shop/createOrder.js";
+import { PRODUCTS } from "./src/data/products.js";
+const ataque = { customer: { name: "Ana Torres", email: "ana@example.com", phone: "987654321", address: "Av. Cayma 123" },
+  lines: [{ productId: 6, qty: 1, price: 1 }], payment: { method: "card" }, total: 1 };
+console.log("Pide: Monitor 27 curvo con price 1 y total 1");
+const o = await createOrder(ataque, PRODUCTS);
+console.log("Responde:", JSON.stringify({ id: o.id, lines: o.lines, total: o.total }));
+try { await createOrder({ ...ataque, lines: [{ productId: 6, qty: 50, price: 1 }] }, PRODUCTS); }
+catch (e) { console.log("Pide 50 monitores (stock 2) → ", e.message, JSON.stringify(e.errors)); }'
+Pide: Monitor 27 curvo con price 1 y total 1
+Responde: {"id":"PED-0001","lines":[{"productId":6,"name":"Monitor 27 pulgadas curvo","qty":1,"unitPrice":89900}],"total":89900}
+Pide 50 monitores (stock 2) →  Pedido inválido [{"field":"lines[0]","code":"stock"}]
+(código de salida: 0)
+
