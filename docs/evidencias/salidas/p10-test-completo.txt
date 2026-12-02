@@ -1,0 +1,25 @@
+PS lab14-empresariales-extra> npm test
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team
+
+
+ RUN  v3.2.7 /Users/nissidev/Proyectos/lab14-empresariales-extra
+
+ ✓ src/test/orderTotal.test.js (9 tests) 2ms
+ ✓ src/test/validateOrder.test.js (25 tests) 4ms
+ ✓ src/test/createOrder.test.js (12 tests) 4ms
+ ✓ src/test/filterProducts.test.js (10 tests) 6ms
+ ✓ src/test/useCheckout.test.jsx (18 tests) 27ms
+ ✓ src/test/Catalog.test.jsx (7 tests) 230ms
+ ✓ src/test/cli.test.js (6 tests) 597ms
+ ✓ src/test/App.test.jsx (4 tests) 369ms
+ ✓ src/test/Checkout.test.jsx (7 tests) 814ms
+
+ Test Files  9 passed (9)
+      Tests  98 passed (98)
+   Start at  07:49:21
+   Duration  1.40s (transform 107ms, setup 587ms, collect 302ms, tests 2.05s, environment 2.00s, prepare 379ms)
+
+(código de salida: 0)
+

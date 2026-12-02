@@ -241,3 +241,11 @@ ya lo ve ocupado y sale sin enviar. La prueba «dos submit en el mismo instante 
 | ![](evidencias/cap10e-atras-conserva.png) | ![](evidencias/cap10f-resumen.png) |
 | ![](evidencias/cap10g-pedido-creado.png) | ![](evidencias/cap10h-stock-carrito.png) |
 | ![](evidencias/cap10i-stock-rechazado.png) | |
+
+## Paso 10 · Suite completa y compuerta
+
+- `npm test` → **9 archivos, 98/98 pruebas pasan**, ninguna falla (al empezar fallaban 80).
+- `npm run compuerta` → pruebas **98 pasan, 0 fallan**; pedidos **4 de 4 como se esperaba**; veredicto **ACEPTAR
+  (código de salida 0)**. No hubo nada que corregir. `npm run build` también compila sin errores.
+
+![](evidencias/cap11-compuerta-team.png)
