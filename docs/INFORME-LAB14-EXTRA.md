@@ -52,3 +52,32 @@
   S11): el hook no sabe si habla con el servidor simulado, con Django o con un doble de prueba. En las pruebas se le pasa
   un `vi.fn()` o una promesa diferida y la prueba controla **cuándo** y **cómo** responde (éxito, fallo, respuesta lenta
   para el doble clic) sin esperar 400 ms ni tocar la red.
+
+## Paso 3 · filterProducts
+
+```js
+export function filterProducts(products, { query = "", category = "all", maxPrice = null } = {}) {
+  const text = String(query ?? "").trim().toLowerCase();
+  const anyCategory = !category || category === "all";
+  const anyPrice = maxPrice === null || maxPrice === undefined;
+  return products.filter((product) => {
+    const matchesText = text === "" || product.name.toLowerCase().includes(text);
+    const matchesCategory = anyCategory || product.category === category;
+    const matchesPrice = anyPrice || product.price <= maxPrice;
+    return matchesText && matchesCategory && matchesPrice; // Y lógico: todos los filtros activos
+  });
+}
+```
+
+`npm test -- filterProducts` → **10/10 pasan**. En el navegador: «mouse» + Ratones + máximo S/ 60 deja solo el Mouse
+inalámbrico M3, y «mouse» + Teclados deja 0 productos.
+
+**¿Por qué «mouse» con «Ratones» no basta?** Porque todos los productos con «mouse» en el nombre son de la categoría
+Ratones y todos los Ratones se llaman «Mouse…»: los dos conjuntos son iguales, así que un código que combine con **O**
+(`byQuery || byCategory`) da exactamente el mismo resultado que uno que combine con **Y**. El par que lo demuestra es
+**«mouse» con «Teclados»**: con Y el resultado es vacío; con O saldrían los 2 mouse más los 2 teclados. (También
+«mouse» + Ratones + máximo S/ 60 → solo el M3.)
+
+![](evidencias/cap03-filterProducts.png)
+![](evidencias/cap04a-filtros-combinados.png)
+![](evidencias/cap04b-filtros-mouse-teclados.png)

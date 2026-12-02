@@ -1,0 +1,17 @@
+PS lab14-empresariales-extra> npm test -- filterProducts
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team filterProducts
+
+
+ RUN  v3.2.7 /Users/nissidev/Proyectos/lab14-empresariales-extra
+
+ ✓ src/test/filterProducts.test.js (10 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  07:46:05
+   Duration  461ms (transform 13ms, setup 58ms, collect 7ms, tests 2ms, environment 179ms, prepare 32ms)
+
+(código de salida: 0)
+
