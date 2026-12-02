@@ -20,6 +20,20 @@ export function validateOrder(order, catalog) {
     errors.push({ field: "address", code: "direccion" });
   }
 
+  // Fix 3: the order lines are validated too (empty order, unknown product, quantity, stock).
+  const lines = order?.lines;
+  if (!Array.isArray(lines) || lines.length === 0) {
+    errors.push({ field: "lines", code: "vacio" });
+  } else {
+    lines.forEach((line, i) => {
+      const field = `lines[${i}]`;
+      const product = catalog.find((p) => p.id === line?.productId);
+      if (!product) errors.push({ field, code: "producto" });
+      else if (!Number.isInteger(line.qty) || line.qty < 1) errors.push({ field, code: "cantidad" });
+      else if (line.qty > product.stock) errors.push({ field, code: "stock" });
+    });
+  }
+
   if (!PAYMENT_METHODS.includes(order?.payment?.method)) {
     errors.push({ field: "payment", code: "pago" });
   }
