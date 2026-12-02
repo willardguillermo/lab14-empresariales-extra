@@ -359,3 +359,108 @@ compuerta: las 98 pruebas de Vitest** (`filterProducts.test.js`, `useCheckout.te
 
 ![](evidencias/cap15a-compuerta-ai-antes.png)
 ![](evidencias/cap15b-compuerta-ai-despues.png)
+
+## Paso 16 · Un agente de IA bajo AGENTS.md
+
+Se usó **Claude Code** como agente con acceso al repositorio: un módulo por turno, pasándole solo su archivo y su
+archivo de pruebas, y la compuerta en 0 como criterio de terminado. La bitácora completa (pedido, diff, pruebas y
+veredicto antes y después de cada turno) está en [`docs/BITACORA-AGENTE.md`](BITACORA-AGENTE.md). Resumen de la
+compuerta por turno (`src/shop`): RECHAZAR 80 fallos → 68 → 41 → 31 → 21 (4/4 pedidos) → **ACEPTAR 0**.
+
+**El rechazo que la compuerta aceptaba.** Pedido: «si el precio del catálogo bajó después de que el cliente agregó el
+producto, que no perdamos margen». Diff del agente en `orderTotal.js`: `const unit = Math.max(product.price, line.price ?? 0)`.
+La compuerta dio **ACEPTAR (0)**: 98/98 y 4 de 4 pedidos, porque las pruebas y `precio-alterado.json` solo prueban un
+precio **más bajo** que el del catálogo. Con un pedido de 2 mouse con `price: 999900`, el servidor cobraba
+**S/ 19 998.00**. La **pregunta 1** (¿el servidor recalcula con el catálogo o confía en el `price` del navegador?) lo
+rechazó, y también la 3 (el precio no sale del catálogo). Además el agente decidió una regla de negocio. Se revirtió.
+Diff en [`docs/agente/rechazo-orderTotal.diff`](agente/rechazo-orderTotal.diff).
+
+![](evidencias/cap16-agente-rechazo.png)
+
+## Paso 17 · ¿Dónde vive cada dato y por qué?
+
+![](evidencias/cap17-arbol-componentes.png)
+
+- **El carrito en `App`** (con `useCart`): lo necesitan la cabecera (el contador), el catálogo y el detalle (agregar), el
+  carrito (cantidades) y el checkout (las líneas que se pagan). `App` es su **ancestro común**; subirlo ahí evita copias
+  que se desincronizan. Se guarda en `localStorage` para sobrevivir a una recarga.
+- **El formulario y el paso actual en `useCheckout`**: solo le importan al checkout. Viven en un **único** estado del
+  hook, independiente del paso, para que Continuar y Atrás no los reinicien; `Checkout` solo dibuja. Así se prueban sin
+  pantalla (`renderHook`).
+- **El catálogo y el total definitivo en el servidor**: el precio y el stock reales son del servidor y el total es dinero:
+  lo calcula quien no se puede manipular. El navegador solo muestra un **total provisional**.
+- **¿Y si el total definitivo se calculara en `CartPanel`?** Pasaría a decidirlo el navegador: cualquiera podría cambiar el
+  `price` en `localStorage` o mandar otro `total`, y el servidor tendría que **creérselo** (exactamente el fallo 4 de la
+  IA, que cobró S/ 0.01 por un monitor). Además `CartPanel` solo existe mientras se ve el carrito y es hermano de
+  `Checkout`, así que habría que subir ese total a `App` para pasarlo; y si el catálogo cambia de precio entre que se
+  arma el carrito y se paga, el total quedaría viejo. Por eso en `CartPanel` es provisional y el servidor lo recalcula.
+
+## Paso 18 · Por qué la interfaz no es la frontera
+
+- El **botón Pagar deshabilitado** y la **validación del formulario** viven en el navegador, que es del usuario: se
+  puede quitar el `disabled` desde las DevTools, editar el carrito en `localStorage` o llamar a la API con `curl`/Postman
+  sin abrir la pantalla (como en la semana 8). Son **comodidad** para la persona honesta, no seguridad.
+- **¿Qué impide crear un pedido con una cantidad inventada?** Que `createOrder` (el servidor) vuelve a ejecutar
+  `validateOrder` contra **su** catálogo: 5 parlantes con stock 1 se rechazan con `lines[0]: stock` y el producto 42 con
+  `lines[1]: producto`, venga de donde venga el JSON (pasos 7, 9 y 15).
+- **¿Qué faltaría en un servidor real para que dos clics no cobren dos veces?** La guardia `useRef` solo protege esta
+  pestaña. Haría falta una **clave de idempotencia**: el navegador genera un id único por intento de pago (por ejemplo
+  `crypto.randomUUID()` en el encabezado `Idempotency-Key`) y el servidor lo guarda con restricción `unique`; si llega
+  otra petición con la misma clave, devuelve el mismo pedido en vez de crear otro ni volver a cobrar. Además, una
+  transacción (`transaction.atomic` con `select_for_update`) para que dos pedidos simultáneos no descuenten el mismo
+  stock, y pasar esa misma clave a la pasarela de pago (que también acepta idempotencia).
+- **Lo que se traslada tal cual al servidor de Django del Lab 14:** `validateOrder` → el `validate()` del serializer del
+  pedido (cliente, líneas, producto existente, cantidad entera ≥ 1, stock, medio de pago); `orderTotal` → el cálculo del
+  total con el `price` del modelo `Product` (en `DecimalField` o céntimos enteros, nunca `float`), con envío gratis
+  `>= 200`; y `createOrder` → la vista/`serializer.create()` que **ignora el precio y el total del cliente** y guarda en
+  cada `OrderItem` el precio del catálogo en ese momento (justo el modelo `OrderItem` del Lab 14), devolviendo 400 con
+  la lista de errores si el pedido es inválido.
+
+## Paso 19 · Tabla de uso de IA
+
+| # | Qué se le pidió | Qué respondió | ¿Aceptado? | Por qué (pregunta, prueba o compuerta) | Evidencia |
+|---|---|---|---|---|---|
+| 1 | Claude Code: escribir `filterProducts` (parte 1) | Filtro con Y de texto, categoría y precio | Aceptado | 10/10; par «mouse» + Teclados vacío; P3 | `npm test -- filterProducts` (cap03) |
+| 2 | Escribir `validateOrder` (parte 2) | Validación de cliente, líneas y pago que acumula errores | Aceptado | 25/25; validador: email-malo y cantidad-mal salen 1; P1 | `npm run validar` ×4 (cap06) |
+| 3 | Escribir `orderTotal` (parte 3) | Subtotal con el catálogo, envío gratis con `>=` | Aceptado | 9/9; precio-alterado da S/ 599.00; P3 | cap07 |
+| 4 | Escribir `createOrder` (parte 4) | Revalida, recalcula e ignora `price`/`total` | Aceptado | 12/12; replay 4/4; P1 | cap08 |
+| 5 | Escribir `useCheckout` (parte 5) | Un solo `form`, validación por paso, guardia `useRef` | Aceptado | 18/18; compuerta ACEPTAR 0; P2 y P4 | cap09, cap11 |
+| 6 | Clasificar los 6 fallos de `src/ai/` y responder las 4 preguntas | Tabla con línea, prueba, mensaje, causa y visibilidad | Aceptado tras revisarlo | Cada fila se comprobó con la prueba, el validador o el navegador en modo IA | pasos 11-13 (cap12, cap13) |
+| 7 | Arreglar `src/ai/`, un fallo por turno | 6 diffs, uno por commit | Aceptados | test:ai 27 → 0; compuerta `--origen ai` 1 → 0 | cap14, cap15 |
+| 8 | `orderTotal`: «no perder margen si el precio bajó» | `Math.max(product.price, line.price)` | **Rechazado** | La compuerta daba ACEPTAR 0, pero **P1/P3**: cobra S/ 19 998.00 con un `price` inflado | `docs/agente/rechazo-orderTotal.diff` (cap16) |
+| 9 | Redactar este informe, las capturas y el .docx | Borrador con los resultados de los comandos | Aceptado tras revisarlo | Cada número sale de una salida guardada en `docs/evidencias/salidas/` | este documento |
+
+## Estructura del proyecto
+
+```text
+lab14-empresariales-extra/
+├── AGENTS.md              contrato del agente y las cuatro preguntas
+├── docs/
+│   ├── INFORME-LAB14-EXTRA.md / .docx   este informe
+│   ├── BITACORA-AGENTE.md              turnos del agente
+│   ├── agente/                          diff rechazado y pedido de prueba
+│   └── evidencias/                      capturas (.png) y salidas de la terminal (salidas/*.txt)
+├── pedidos/               ok, email-malo, cantidad-mal, precio-alterado
+├── scripts/               validar-pedido.mjs, compuerta.mjs
+└── src/
+    ├── shop/              MIS módulos: filterProducts, validateOrder, orderTotal, createOrder, useCheckout
+    ├── ai/                los módulos de la IA, ya arreglados (6 commits)
+    ├── components/ lib/ data/   pantallas, api simulada, catálogo (sin cambios)
+    └── test/              98 pruebas (sin cambios)
+```
+
+## Conclusiones
+
+1. **El servidor decide y el navegador solo ayuda.** La validación completa, el precio de cada línea y el total se
+   recalculan en `createOrder` con el catálogo; el formulario, el botón deshabilitado y el total del carrito son comodidad.
+   La versión de la IA lo hacía al revés y cobraba S/ 0.01 por un monitor de S/ 599.00.
+2. **El dinero va en enteros (céntimos).** `0.1 + 0.2 ≠ 0.3` en punto flotante; con céntimos las sumas son exactas y el
+   límite del envío gratis (`>= 20000`) no falla por una millonésima.
+3. **El estado vive donde se usa y en un solo lugar.** El carrito en `App` (ancestro común), el formulario en un único
+   estado de `useCheckout` (por eso sobrevive a Atrás/Continuar) y el doble envío se corta con una ref en el hook, no
+   con el estado `submitting` ni con el botón.
+4. **Pruebas, validador y compuerta son el oráculo, pero no bastan solos.** La compuerta llevó la IA de RECHAZAR (1) a
+   ACEPTAR (0), y aun así aceptó un diff que cobraba S/ 19 998.00; lo atrapó la pregunta 1 de AGENTS.md. Y al revés, el
+   fallo de los filtros no lo detecta ninguna pregunta, solo una prueba con el par correcto. Hacen falta las dos cosas.
+5. **Un agente de IA es útil con un contrato claro.** Un archivo por turno, sin tocar pruebas ni reglas de negocio, y con
+   la compuerta en 0 como «terminado», permite revisar cada diff; la decisión final la toma una persona.

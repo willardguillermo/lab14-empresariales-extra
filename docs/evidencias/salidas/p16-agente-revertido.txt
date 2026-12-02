@@ -1,0 +1,14 @@
+PS lab14-empresariales-extra> git checkout -- src/shop/orderTotal.js
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- docs/agente/precio-inflado.json
+OK pedido válido: 1 línea(s), total S/ 128.00 (envío S/ 10.00)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run compuerta --silent
+Compuerta: tus módulos (origen team)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (código de salida 0)
+(código de salida: 0)
+

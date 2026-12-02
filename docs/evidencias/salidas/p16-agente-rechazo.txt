@@ -1,0 +1,20 @@
+PS lab14-empresariales-extra> git diff --stat
+ src/shop/orderTotal.js | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm test --silent -- orderTotal 2>&1 | grep -E 'Tests '
+      Tests  9 passed (9)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run compuerta --silent
+Compuerta: tus módulos (origen team)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (código de salida 0)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- docs/agente/precio-inflado.json
+OK pedido válido: 1 línea(s), total S/ 19998.00 (envío S/ 0.00)
+(código de salida: 0)
+

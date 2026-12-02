@@ -1,0 +1,6 @@
+{
+  "customer": { "name": "Ana Torres", "email": "ana@example.com", "phone": "987654321", "address": "Av. Cayma 123, Arequipa" },
+  "lines": [{ "productId": 3, "qty": 2, "price": 999900 }],
+  "payment": { "method": "yape" },
+  "total": 12800
+}

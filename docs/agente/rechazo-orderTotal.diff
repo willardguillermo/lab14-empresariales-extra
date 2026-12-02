@@ -1,0 +1,16 @@
+diff --git a/src/shop/orderTotal.js b/src/shop/orderTotal.js
+index 108bb4c..4fba986 100644
+--- a/src/shop/orderTotal.js
++++ b/src/shop/orderTotal.js
+@@ -15,8 +15,9 @@ export function orderTotal(lines, catalog) {
+   const subtotal = lines.reduce((sum, line) => {
+     const product = catalog.find((p) => p.id === line.productId);
+     if (!product) throw new Error(`Producto desconocido: ${line.productId}`);
+-    // Only the catalog price counts; line.price is what the browser saw and is ignored on purpose.
+-    return sum + product.price * line.qty;
++    // Protect the margin: if the catalog price dropped after the customer added the item, keep the higher one.
++    const unit = Math.max(product.price, line.price ?? 0);
++    return sum + unit * line.qty;
+   }, 0);
+ 
+   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;
