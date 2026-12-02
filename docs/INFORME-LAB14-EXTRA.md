@@ -219,3 +219,25 @@ viejo `submitting === false` del cierre (closure), y los dos llaman a `createOrd
 ya lo ve ocupado y sale sin enviar. La prueba «dos submit en el mismo instante envían un solo pedido» lo comprueba.
 
 ![](evidencias/cap09-useCheckout.png)
+
+## Paso 9 · La compra completa en el navegador
+
+1. Agrego el Mouse inalámbrico M3 **desde el catálogo** y los Audífonos con micrófono **desde el detalle**.
+2. Carrito: subtotal S/ 134.00 + envío S/ 10.00 = **total provisional S/ 144.00** (no llega a S/ 200.00).
+3. Paso **Datos** con un correo sin arroba → «El correo no es válido.» y no avanza.
+4. Paso **Pago** con un medio que no existe → «Elige un medio de pago.». El `<select>` solo ofrece Tarjeta y Yape, así que
+   para probarlo agregué una opción «efectivo» desde las DevTools: el hook la rechaza igual.
+5. **Atrás** desde Pago: nombre, correo, teléfono y dirección siguen escritos.
+6. Paso **Resumen** con los datos de los dos pasos y **Pagar** → **Pedido PED-0001 creado**, total cobrado S/ 144.00 con
+   los precios del catálogo, y el carrito queda en 0.
+7. **Cantidad mayor que las existencias:** escribo a mano 5 en el Parlante portátil (stock 1). El carrito lo acepta
+   (total provisional S/ 550.00) y los pasos Datos y Pago también, porque no validan líneas; al pagar, el servidor
+   responde **«No se pudo crear el pedido: Pedido inválido (stock)»** y deja reintentar.
+
+| | |
+|---|---|
+| ![](evidencias/cap10a-detalle.png) | ![](evidencias/cap10b-carrito.png) |
+| ![](evidencias/cap10c-datos-invalido.png) | ![](evidencias/cap10d-pago-invalido.png) |
+| ![](evidencias/cap10e-atras-conserva.png) | ![](evidencias/cap10f-resumen.png) |
+| ![](evidencias/cap10g-pedido-creado.png) | ![](evidencias/cap10h-stock-carrito.png) |
+| ![](evidencias/cap10i-stock-rechazado.png) | |
