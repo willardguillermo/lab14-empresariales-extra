@@ -249,3 +249,64 @@ ya lo ve ocupado y sale sin enviar. La prueba «dos submit en el mismo instante 
   (código de salida 0)**. No hubo nada que corregir. `npm run build` también compila sin errores.
 
 ![](evidencias/cap11-compuerta-team.png)
+
+## Paso 11 · Los módulos «escritos por una IA» (`npm run test:ai`)
+
+Resumen: **98 pruebas, 27 fallan, 71 pasan** (7 de 9 archivos con fallos). Se ven bien y compilan, y la compra se completa.
+
+| Archivo de pruebas | Fallan | Pruebas que fallan |
+|---|---|---|
+| validateOrder.test.js | 10 / 25 | sin líneas, producto inexistente, cantidad 0 / -2 / 1.5 / "2" / null, stock, en qué línea, todos los errores en orden |
+| createOrder.test.js | 7 / 12 | calcula con el catálogo, ignora el total, ignora el precio de la línea, rechaza correo inválido, error con lista, stock, vacío e inventado |
+| useCheckout.test.jsx | 4 / 18 | back conserva, datos siguen en el resumen, submit envía lo escrito, dos submit en el mismo instante |
+| cli.test.js | 2 / 6 | stock + producto inventado salen con 1, total del catálogo con otro precio |
+| Checkout.test.jsx | 2 / 7 | Atrás conserva, recorre los tres pasos y paga |
+| filterProducts.test.js | 1 / 10 | combina búsqueda y categoría |
+| orderTotal.test.js | 1 / 9 | ignora el precio que manda el navegador |
+| Catalog.test.jsx, App.test.jsx | 0 | — |
+
+**El validador contra la IA:**
+
+- `npm run validar -- pedidos/cantidad-mal.json --origen ai` → `Error interno al calcular el total: Producto desconocido: 42`,
+  **código 2**. La validación de la IA no revisa las líneas, da el pedido por válido y luego `orderTotal` revienta con el
+  producto 42. El código 2 significa «no se pudo decidir»: no es que el pedido sea inválido (eso sería 1), es que **la
+  herramienta falló por dentro**: el validador dejó pasar algo imposible. Con mi versión sale 1 con `stock` y `producto`.
+- `npm run validar -- pedidos/precio-alterado.json --origen ai --json` → `valid: true` con **subtotal 1, envío 1000, total
+  1001** (S/ 10.01), porque usa el `price: 1` del pedido y, como el subtotal ya no llega a S/ 200.00, hasta cobra envío. Mi
+  versión da subtotal 59900, envío 0, total 59900.
+
+![](evidencias/cap12a-test-ai.png)
+![](evidencias/cap12b-validar-ai.png)
+
+## Paso 12 · Clasificación de los seis fallos
+
+| # | Tema | Archivo y línea | Prueba que lo detecta | Mensaje / diferencia | Causa | ¿Se ve a mano en la tienda? |
+|---|---|---|---|---|---|---|
+| 1 | Filtros que no se combinan | `src/ai/filterProducts.js:7` `q !== "" && category !== "all" ? byQuery \|\| byCategory : …` | filterProducts › combina búsqueda y categoría | «mouse» + Teclados: esperaba `[]`, recibe 4 productos (2 teclados y 2 mouse) | Cuando hay texto **y** categoría combina con **O** | Sí, pero solo con texto y categoría que no coinciden («mouse» + Teclados). Con «mouse» + Ratones no se nota (cap13a) |
+| 2 | Total con el precio del navegador | `src/ai/orderTotal.js:9` `const price = line.price ?? product.price` (y `createOrder.js:8` `unitPrice: line.price ?? …`) | orderTotal › ignora el precio que manda el navegador; cli › total del catálogo; createOrder › ignora el precio de la línea | Esperaba `{59900, 0, 59900}`, recibe `{1, 1000, 1001}` | Prefiere el `price` de la línea, que viene del carrito del cliente | En el uso normal no (el carrito guarda el precio real). Sí si alguien edita `localStorage` o si el catálogo cambió de precio después de agregar: monitor de S/ 599.00 cobrado S/ 10.01 (cap13d, cap13e) |
+| 3 | Validación que olvida las líneas | `src/ai/validateOrder.js:21-23`: de la dirección salta al pago, no hay ningún control de `lines` | validateOrder › sin líneas, producto, cantidad ×5, stock, en qué línea, orden (10); cli › cantidad-mal sale con 1 | Esperaba `[{lines, vacio}]`, recibe `[]`; el validador sale con 2 en vez de 1 | Solo valida cliente y pago | No con la pantalla (el carrito ya limita al stock al agregar). Sí si se escribe una cantidad a mano o se llama a la API: pasa una cantidad sobre el stock o un producto inventado |
+| 4 | Servidor que confía en lo validado por el cliente | `src/ai/createOrder.js:4` («El formulario ya validó»), sin `validateOrder`; `:16-18` `subtotal: payload.total, shipping: 0, total: payload.total` | createOrder › 7 pruebas; replay de la compuerta (email-malo y cantidad-mal se crean, precio-alterado cobra S/ 0.01) | `promise resolved "{ id: 'PED-0009' … email: 'no-es-correo' }" instead of rejecting` | No revalida y copia el total del navegador | No con la pantalla en uso normal. Sí llamando a la API sin la pantalla, editando el carrito, o cuando otro fallo (el n.º 5) deja pasar un formulario vacío: crea el pedido sin datos del cliente (cap13c) |
+| 5 | Formulario que se reinicia al cambiar de paso | `src/ai/useCheckout.js:17-21` `useEffect(() => { setForm(EMPTY_FORM); … }, [step])` | useCheckout › back conserva, datos en el resumen, submit envía lo escrito; Checkout › Atrás conserva, recorre los tres pasos | Esperaba name «Ana Torres», recibe `""` en los 4 campos | Un efecto vacía el formulario cada vez que cambia `step` | **Sí, siempre**: el Resumen sale sin nombre, correo ni dirección (solo «· ·») y Atrás vacía los campos. Es el fallo que «se nota si lo miras con atención» (cap13b) |
+| 6 | Pagar permite el doble envío | `src/ai/useCheckout.js:51` `if (step !== "resumen" \|\| submitting) return null;` | useCheckout › dos submit en el mismo instante envían un solo pedido | `expected "spy" to be called 1 times, but got 2 times` | La guardia lee el **estado** `submitting`, que no cambia hasta el siguiente render | Casi nunca: el botón se deshabilita entre clic y clic. Sí con un dispositivo lento, Enter repetido o un script que llame dos veces a `submit` |
+
+| | |
+|---|---|
+| ![](evidencias/cap13a-ia-filtros.png) | ![](evidencias/cap13b-ia-resumen-vacio.png) |
+| ![](evidencias/cap13c-ia-pedido-sin-datos.png) | ![](evidencias/cap13d-ia-precio-carrito.png) |
+| ![](evidencias/cap13e-ia-precio-cobrado.png) | |
+
+## Paso 13 · Las cuatro preguntas de AGENTS.md sobre `src/ai/`
+
+P1 = el servidor revalida y recalcula · P2 = lo escrito sobrevive al cambiar de paso · P3 = precios y totales del catálogo, en enteros, con `>=` · P4 = pago protegido en el hook contra el doble envío. «N/A» = el módulo no participa en esa pregunta.
+
+| Módulo | P1 | P2 | P3 | P4 |
+|---|---|---|---|---|
+| filterProducts | N/A (filtra en el cliente) | N/A | Sí: compara `p.price <= maxPrice` en céntimos (l. 6) | N/A |
+| orderTotal | **No**: l. 9 `line.price ?? product.price` usa el precio del navegador | N/A | **No** en el precio (l. 9); sí en enteros y en el límite `subtotal >= FREE_SHIPPING_FROM` (l. 12) | N/A |
+| validateOrder | **No** (incompleta): l. 10-25 valida cliente y pago, pero ningún control de `lines` | N/A | N/A | N/A |
+| createOrder | **No**: l. 4 no llama a `validateOrder`; l. 16-18 copia `payload.total` | N/A | **No**: l. 8 `unitPrice: line.price ?? …`; l. 17 `shipping: 0` fijo | N/A (no hay clave de idempotencia en el servidor) |
+| useCheckout | Manda el total provisional (l. 55), correcto solo si el servidor lo ignora | **No**: l. 18-21 el `useEffect` vacía el formulario en cada cambio de `step` | Depende de `orderTotal` de la IA (l. 55), que no es del catálogo | **No**: l. 51 se protege con el estado `submitting`, no con una ref |
+
+**Conclusión:** las cuatro preguntas detectan 5 de los 6 fallos; el de los **filtros** no lo detecta ninguna pregunta
+(ninguna habla de combinar filtros), solo la prueba con un par que distingue Y de O. Por eso la revisión necesita las
+pruebas **y** las preguntas.

@@ -1,0 +1,40 @@
+PS lab14-empresariales-extra> npm run test:ai
+ ❯ src/test/orderTotal.test.js (9 tests | 1 failed) 10ms
+ ❯ src/test/filterProducts.test.js (10 tests | 1 failed) 9ms
+ ❯ src/test/validateOrder.test.js (25 tests | 10 failed) 13ms
+ ❯ src/test/createOrder.test.js (12 tests | 7 failed) 16ms
+ ❯ src/test/useCheckout.test.jsx (18 tests | 4 failed) 41ms
+ ✓ src/test/Catalog.test.jsx (7 tests) 244ms
+ ❯ src/test/cli.test.js (6 tests | 2 failed) 642ms
+ ✓ src/test/App.test.jsx (4 tests) 384ms
+ ❯ src/test/Checkout.test.jsx (7 tests | 2 failed) 816ms
+ Test Files  7 failed | 2 passed (9)
+      Tests  27 failed | 71 passed (98)
+   × orderTotal · el total lo calcula el servidor con el catálogo > ignora el precio que manda el navegador
+   × filterProducts · una búsqueda, una categoría y un precio máximo > combina búsqueda y categoría: el producto debe cumplir las dos
+   × validateOrder · el servidor valida el pedido completo > un pedido sin líneas es inválido
+   × validateOrder · el servidor valida el pedido completo > un producto que no existe en el catálogo es inválido
+   × validateOrder · el servidor valida el pedido completo > rechaza la cantidad 0
+   × validateOrder · el servidor valida el pedido completo > rechaza la cantidad -2
+   × validateOrder · el servidor valida el pedido completo > rechaza la cantidad 1.5
+   × validateOrder · el servidor valida el pedido completo > rechaza la cantidad 2
+   × validateOrder · el servidor valida el pedido completo > rechaza la cantidad null
+   × validateOrder · el servidor valida el pedido completo > rechaza una cantidad mayor que las existencias
+   × validateOrder · el servidor valida el pedido completo > indica en qué línea está el problema
+   × validateOrder · el servidor valida el pedido completo > devuelve todos los errores a la vez, en el orden del formulario
+   × createOrder · lo que hace el servidor al recibir un pedido > calcula subtotal, envío y total con el catálogo
+   × createOrder · lo que hace el servidor al recibir un pedido > ignora el total que manda el navegador
+   × createOrder · lo que hace el servidor al recibir un pedido > ignora el precio que manda el navegador en la línea
+   × createOrder · lo que hace el servidor al recibir un pedido > rechaza un correo inválido aunque el formulario no lo haya notado
+   × createOrder · lo que hace el servidor al recibir un pedido > el error trae la lista de errores de validación
+   × createOrder · lo que hace el servidor al recibir un pedido > rechaza una cantidad mayor que las existencias
+   × createOrder · lo que hace el servidor al recibir un pedido > rechaza un pedido vacío y un producto inventado
+   × useCheckout · los pasos y lo que se escribe en ellos > back conserva todo lo que la persona escribió
+   × useCheckout · los pasos y lo que se escribe en ellos > al llegar al resumen, los datos del primer paso siguen ahí
+   × useCheckout · los pasos y lo que se escribe en ellos > submit envía al servidor lo escrito en todos los pasos
+   × useCheckout · los pasos y lo que se escribe en ellos > dos submit en el mismo instante envían un solo pedido
+   × validar-pedido · el validador de pedidos sin pantalla > una cantidad sobre el stock y un producto inventado salen con código 1
+   × validar-pedido · el validador de pedidos sin pantalla > el total sale del catálogo aunque el pedido traiga otro precio
+   × Checkout · el recorrido de la persona > Atrás conserva lo que se escribió
+   × Checkout · el recorrido de la persona > recorre los tres pasos, paga y muestra el pedido creado
+

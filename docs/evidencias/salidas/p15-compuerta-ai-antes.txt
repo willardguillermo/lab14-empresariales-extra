@@ -1,0 +1,10 @@
+PS lab14-empresariales-extra> npm run compuerta --silent -- --origen ai
+Compuerta: los módulos de la IA (origen ai)
+  pruebas     pasan  71   fallan  27
+  pedidos     1 de 4 como se esperaba
+              email-malo.json: lo creó (cobra S/ 128.00); debía rechazarlo
+              cantidad-mal.json: lo creó (cobra S/ 551.00); debía rechazarlo
+              precio-alterado.json: cobra S/ 0.01; debía cobrar S/ 599.00
+  veredicto   RECHAZAR (código de salida 1)
+(código de salida: 1)
+

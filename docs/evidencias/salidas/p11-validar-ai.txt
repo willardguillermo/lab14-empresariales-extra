@@ -1,0 +1,28 @@
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/cantidad-mal.json --origen ai
+Error interno al calcular el total: Producto desconocido: 42
+(código de salida: 2)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json --origen ai --json
+{
+  "valid": true,
+  "errors": [],
+  "totals": {
+    "subtotal": 1,
+    "shipping": 1000,
+    "total": 1001
+  }
+}
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json --json
+{
+  "valid": true,
+  "errors": [],
+  "totals": {
+    "subtotal": 59900,
+    "shipping": 0,
+    "total": 59900
+  }
+}
+(código de salida: 0)
+
