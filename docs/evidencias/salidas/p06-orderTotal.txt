@@ -1,0 +1,17 @@
+PS lab14-empresariales-extra> npm test -- orderTotal
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team orderTotal
+
+
+ RUN  v3.2.7 /Users/nissidev/Proyectos/lab14-empresariales-extra
+
+ ✓ src/test/orderTotal.test.js (9 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  07:47:36
+   Duration  333ms (transform 10ms, setup 32ms, collect 6ms, tests 2ms, environment 99ms, prepare 35ms)
+
+(código de salida: 0)
+

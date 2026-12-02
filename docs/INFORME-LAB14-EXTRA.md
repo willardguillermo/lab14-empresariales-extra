@@ -128,3 +128,31 @@ function validateLines(lines, catalog, errors) {
 | precio-alterado.json | OK pedido válido (total aún S/ 0.00) | 0 |
 
 ![](evidencias/cap06-validateOrder.png)
+
+## Paso 6 · orderTotal
+
+```js
+export function orderTotal(lines, catalog) {
+  const subtotal = lines.reduce((sum, line) => {
+    const product = catalog.find((p) => p.id === line.productId);
+    if (!product) throw new Error(`Producto desconocido: ${line.productId}`);
+    return sum + product.price * line.qty;          // solo el precio del catálogo; line.price se ignora
+  }, 0);
+  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING_COST;  // >= : 200.00 ya es gratis
+  return { subtotal, shipping, total: subtotal + shipping };
+}
+```
+
+`npm test -- orderTotal` → **9/9 pasan**.
+
+**`pedidos/precio-alterado.json`:** el pedido dice que el Monitor 24 pulgadas (id 5) cuesta `price: 1` (S/ 0.01) y que
+el total es `total: 1` (S/ 0.01). `orderTotal` calcula **subtotal 59900, envío 0, total 59900 (S/ 599.00)**, porque toma
+el precio del catálogo (59900) e ignora el del pedido; como pasa de S/ 200.00, el envío es gratis. Alguien editó el
+carrito en su navegador (o mandó el JSON a mano) para pagar un céntimo: el servidor no se lo cree.
+
+**¿Por qué céntimos enteros?** Porque `0.1 + 0.2` da `0.30000000000000004` en punto flotante (captura): los decimales
+binarios no representan exactamente 0.10, y al sumar muchas líneas aparecen céntimos torcidos y comparaciones como
+`total >= 200.00` que fallan por una millonésima. Con enteros (`10 + 20 = 30`) la suma es exacta y solo se divide entre
+100 al mostrar (`formatPrice`). Es lo mismo que `DecimalField` en Django.
+
+![](evidencias/cap07-orderTotal.png)

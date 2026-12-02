@@ -1,0 +1,29 @@
+PS lab14-empresariales-extra> cat pedidos/precio-alterado.json
+{
+  "customer": { "name": "Ana Torres", "email": "ana@example.com", "phone": "987654321", "address": "Av. Cayma 123, Arequipa" },
+  "lines": [{ "productId": 5, "qty": 1, "price": 1 }],
+  "payment": { "method": "card" },
+  "total": 1
+}
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json
+OK pedido válido: 1 línea(s), total S/ 599.00 (envío S/ 0.00)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json --json
+{
+  "valid": true,
+  "errors": [],
+  "totals": {
+    "subtotal": 59900,
+    "shipping": 0,
+    "total": 59900
+  }
+}
+(código de salida: 0)
+
+PS lab14-empresariales-extra> node -e 'console.log(0.1 + 0.2, 0.1 + 0.2 === 0.3, 10 + 20)'
+0.30000000000000004 false 30
+(código de salida: 0)
+
