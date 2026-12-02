@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { orderTotal } from "./orderTotal.js";
 import { validateOrder } from "./validateOrder.js";
 
@@ -13,6 +13,8 @@ export function useCheckout({ lines, catalog, createOrder }) {
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
+  // Fix 6: a ref changes synchronously, so a second submit in the same tick already sees the order in flight.
+  const inFlight = useRef(false);
 
   // Fix 5: no effect resets the form when the step changes; what was typed lives in `form` for all steps.
 
@@ -45,7 +47,8 @@ export function useCheckout({ lines, catalog, createOrder }) {
   };
 
   const submit = async () => {
-    if (step !== "resumen" || submitting) return null;
+    if (step !== "resumen" || inFlight.current) return null;
+    inFlight.current = true;
     setSubmitting(true);
     setError(null);
     try {
@@ -57,11 +60,13 @@ export function useCheckout({ lines, catalog, createOrder }) {
       setError(err);
       return null;
     } finally {
+      inFlight.current = false;
       setSubmitting(false);
     }
   };
 
   const reset = () => {
+    inFlight.current = false;
     setStep("datos");
     setForm(EMPTY_FORM);
     setErrors({});
