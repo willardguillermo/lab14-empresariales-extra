@@ -99,3 +99,32 @@ Ratones y todos los Ratones se llaman «Mouse…»: los dos conjuntos son iguale
   devuelve. Por eso un código 0 no prueba nada si el oráculo está vacío (y el total sale 0 porque `orderTotal` tampoco existe).
 
 ![](evidencias/cap05-validador-sin-validar.png)
+
+## Paso 5 · validateOrder
+
+Valida en el orden del formulario (cliente → líneas → pago) y **acumula todos los errores** en vez de parar en el primero.
+Un dato que no es texto (`null`, número) se trata como inválido sin reventar.
+
+```js
+function validateLines(lines, catalog, errors) {
+  if (!Array.isArray(lines) || lines.length === 0) { errors.push({ field: "lines", code: "vacio" }); return; }
+  lines.forEach((line, i) => {
+    const field = `lines[${i}]`;
+    const product = catalog.find((p) => p.id === line?.productId);
+    if (!product) { errors.push({ field, code: "producto" }); return; }
+    if (!Number.isInteger(line.qty) || line.qty < 1) { errors.push({ field, code: "cantidad" }); return; }
+    if (line.qty > product.stock) errors.push({ field, code: "stock" });
+  });
+}
+```
+
+`npm test -- validateOrder` → **25/25 pasan**. El validador con los cuatro pedidos:
+
+| Pedido | Salida | Código |
+|---|---|---|
+| ok.json | OK pedido válido (total aún S/ 0.00: falta orderTotal) | 0 |
+| email-malo.json | ERROR · `email: email` | 1 |
+| cantidad-mal.json | ERROR · `lines[0]: stock`, `lines[1]: producto` | 1 |
+| precio-alterado.json | OK pedido válido (total aún S/ 0.00) | 0 |
+
+![](evidencias/cap06-validateOrder.png)

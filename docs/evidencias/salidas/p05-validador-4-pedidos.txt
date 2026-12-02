@@ -1,0 +1,19 @@
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/ok.json
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/email-malo.json
+ERROR pedido inválido: 1 problema(s)
+  - email: email
+(código de salida: 1)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/cantidad-mal.json
+ERROR pedido inválido: 2 problema(s)
+  - lines[0]: stock
+  - lines[1]: producto
+(código de salida: 1)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+(código de salida: 0)
+

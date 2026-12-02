@@ -1,0 +1,17 @@
+PS lab14-empresariales-extra> npm test -- validateOrder
+
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team validateOrder
+
+
+ RUN  v3.2.7 /Users/nissidev/Proyectos/lab14-empresariales-extra
+
+ ✓ src/test/validateOrder.test.js (25 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  07:47:17
+   Duration  420ms (transform 12ms, setup 56ms, collect 7ms, tests 2ms, environment 164ms, prepare 39ms)
+
+(código de salida: 0)
+
