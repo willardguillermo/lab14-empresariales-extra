@@ -184,3 +184,38 @@ hay 2), responde `Pedido inválido` con `[{ field: "lines[0]", code: "stock" }]`
 validez del pedido sale del navegador.
 
 ![](evidencias/cap08-createOrder.png)
+
+## Paso 8 · useCheckout
+
+- **Un solo estado `form`** para los tres pasos, que no depende de `step`: Continuar y Atrás solo cambian `step`, así
+  que lo escrito nunca se reinicia.
+- **`next()`** valida con `validateOrder` y se queda solo con los errores del paso actual
+  (`datos`: name, email, phone, address · `pago`: payment), los devuelve como `{ campo: código }` y retorna `true/false`.
+- **`submit()`** solo en `resumen`; manda `{ customer, lines: [{productId, qty, price}], payment, total }` (total
+  provisional) y, si falla, guarda el error y deja reintentar.
+
+```js
+const inFlight = useRef(false);
+const submit = async () => {
+  if (step !== "resumen" || inFlight.current) return null;   // guardia síncrona
+  inFlight.current = true;
+  setSubmitting(true);
+  setError(null);
+  try {
+    const payload = toPayload();
+    const created = await createOrder({ ...payload, total: orderTotal(payload.lines, catalog).total });
+    setOrder(created); setStep("confirmado"); return created;
+  } catch (err) { setError(err); return null; }
+  finally { inFlight.current = false; setSubmitting(false); }
+};
+```
+
+`npm test -- useCheckout` → **18/18 pasan**.
+
+**¿Por qué `submitting` no basta?** `setSubmitting(true)` no cambia la variable al instante: pide a React un nuevo
+render. Dos clics en el mismo instante (antes de que React dibuje) ejecutan dos `submit` que leen el **mismo** valor
+viejo `submitting === false` del cierre (closure), y los dos llaman a `createOrder`. En su lugar se usa una **ref**
+(`useRef`): `inFlight.current = true` se escribe y se lee de forma síncrona en el mismo objeto, así que la segunda llamada
+ya lo ve ocupado y sale sin enviar. La prueba «dos submit en el mismo instante envían un solo pedido» lo comprueba.
+
+![](evidencias/cap09-useCheckout.png)
