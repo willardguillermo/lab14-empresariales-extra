@@ -1,0 +1,43 @@
+PS lab14-empresariales-extra> npm run compuerta --silent -- --origen ai
+Compuerta: los módulos de la IA (origen ai)
+  pruebas     pasan  98   fallan   0
+  pedidos     4 de 4 como se esperaba
+  veredicto   ACEPTAR (código de salida 0)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run compuerta --silent -- --origen ai --json
+{
+  "origen": "ai",
+  "tests": {
+    "total": 98,
+    "passed": 98,
+    "failed": 0,
+    "failing": []
+  },
+  "pedidos": [
+    {
+      "file": "pedidos/ok.json",
+      "expected": "crear, cobra S/ 128.00",
+      "ok": true
+    },
+    {
+      "file": "pedidos/email-malo.json",
+      "expected": "rechazar: email:email",
+      "ok": true
+    },
+    {
+      "file": "pedidos/cantidad-mal.json",
+      "expected": "rechazar: lines[0]:stock, lines[1]:producto",
+      "ok": true
+    },
+    {
+      "file": "pedidos/precio-alterado.json",
+      "expected": "crear, cobra S/ 599.00",
+      "ok": true
+    }
+  ],
+  "verdict": "aceptar",
+  "exit_code": 0
+}
+(código de salida: 0)
+

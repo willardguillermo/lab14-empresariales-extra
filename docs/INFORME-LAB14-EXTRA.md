@@ -310,3 +310,52 @@ P1 = el servidor revalida y recalcula · P2 = lo escrito sobrevive al cambiar de
 **Conclusión:** las cuatro preguntas detectan 5 de los 6 fallos; el de los **filtros** no lo detecta ninguna pregunta
 (ninguna habla de combinar filtros), solo la prueba con un par que distingue Y de O. Por eso la revisión necesita las
 pruebas **y** las preguntas.
+
+## Paso 14 · Arreglar la versión de la IA, un fallo por commit
+
+El estado original quedó guardado en el commit `550c753` (pasos 11-13, sin tocar `src/ai/`). Luego, un arreglo por
+commit, con `npm run test:ai` después de cada uno:
+
+| Commit | Arreglo en `src/ai/` | Fallos antes → después |
+|---|---|---|
+| 14.1 | `filterProducts.js`: `return byQuery && byCategory && byPrice` (siempre Y) | 27 → 26 |
+| 14.2 | `orderTotal.js`: `subtotal += product.price * line.qty` (sin `line.price`) | 26 → 24 |
+| 14.3 | `validateOrder.js`: valida `lines` (vacío, producto, cantidad entera ≥ 1, stock) | 24 → 13 |
+| 14.4 | `createOrder.js`: llama a `validateOrder`, lanza `Pedido inválido` con `errors` y recalcula subtotal, envío, total y `unitPrice` con el catálogo | 13 → 6 |
+| 14.5 | `useCheckout.js`: elimina el `useEffect` que vaciaba el formulario al cambiar de `step` | 6 → 1 |
+| 14.6 | `useCheckout.js`: guardia `useRef` (`inFlight`) en `submit` | 1 → **0** |
+
+Resultado: `npm run test:ai` → **98/98 pasan**.
+
+**¿Por qué «Checkout · un doble clic en Pagar envía un solo pedido» pasaba con el código de la IA?** Porque esa prueba
+hace un doble clic **real** con `userEvent`: el primer clic es un evento discreto y React aplica `setSubmitting(true)` y
+vuelve a dibujar **antes** del segundo clic, así que el botón ya está deshabilitado y el segundo clic no llega a llamar a
+`submit`. Lo protege el botón, no el hook. La prueba que sí lo detecta es **`useCheckout › dos submit en el mismo
+instante envían un solo pedido`**: llama a `submit()` dos veces seguidas sin que React dibuje en medio, y con la guardia
+de estado `createOrder` se llamaba 2 veces.
+
+![](evidencias/cap14-arreglos-ia.png)
+
+## Paso 15 · La compuerta sobre la IA, antes y después
+
+| Momento | Pruebas | Pedidos | Veredicto | Código |
+|---|---|---|---|---|
+| Antes de los arreglos | 71 pasan, 27 fallan | 1 de 4: `email-malo.json` lo creó (cobra S/ 128.00), `cantidad-mal.json` lo creó (cobra S/ 551.00), `precio-alterado.json` cobra S/ 0.01 en vez de S/ 599.00 | RECHAZAR | 1 |
+| Después de los arreglos | 98 pasan, 0 fallan | 4 de 4 como se esperaba | ACEPTAR | 0 |
+
+**Con `--json`, lo que leería un agente para decidir:** `verdict` (`aceptar` / `rechazar` / `no_disponible`) y
+`exit_code` para la decisión; `tests.failed` y `tests.failing` (los nombres de las pruebas en rojo) para saber qué
+arreglar; y en cada `pedidos[]`, `ok` y `diferencia` (por ejemplo «cobra S/ 0.01; debía cobrar S/ 599.00»).
+
+**¿Por qué un servidor correcto debe rechazar `email-malo.json` y `cantidad-mal.json`?** Porque el servidor es la única
+frontera que no se puede saltar: esos JSON pueden llegar sin pasar por el formulario. Con un correo inválido no hay a
+quién mandar la confirmación; con 5 parlantes cuando hay 1 y un producto 42 que no existe, crear el pedido es vender lo
+que no se tiene y cobrar algo inventado (la IA lo cobraba S/ 551.00).
+
+**¿Por qué el replay no detecta los filtros, los pasos ni el doble envío?** El replay solo le manda cada JSON a
+`createOrder`, es decir, prueba el **servidor**. Los filtros (`filterProducts`), los pasos y el doble envío
+(`useCheckout`) viven en el **navegador** y el replay nunca los ejecuta. Esos fallos los detecta la **otra mitad de la
+compuerta: las 98 pruebas de Vitest** (`filterProducts.test.js`, `useCheckout.test.jsx`, `Checkout.test.jsx`).
+
+![](evidencias/cap15a-compuerta-ai-antes.png)
+![](evidencias/cap15b-compuerta-ai-despues.png)

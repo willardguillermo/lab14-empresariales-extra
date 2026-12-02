@@ -1,0 +1,45 @@
+PS lab14-empresariales-extra> npm run compuerta --silent -- --origen ai --json
+{
+  "origen": "ai",
+  "tests": {
+    "total": 98,
+    "passed": 71,
+    "failed": 27,
+    "failing": [
+      "Checkout · el recorrido de la persona > Atrás conserva lo que se escribió",
+      "Checkout · el recorrido de la persona > recorre los tres pasos, paga y muestra el pedido creado",
+      "validar-pedido · el validador de pedidos sin pantalla > una cantidad sobre el stock y un producto inventado salen con código 1",
+      "validar-pedido · el validador de pedidos sin pantalla > el total sale del catálogo aunque el pedido traiga otro precio",
+      ... (23 pruebas más)
+    ]
+  },
+  "pedidos": [
+    {
+      "file": "pedidos/ok.json",
+      "expected": "crear, cobra S/ 128.00",
+      "ok": true
+    },
+    {
+      "file": "pedidos/email-malo.json",
+      "expected": "rechazar: email:email",
+      "ok": false,
+      "diferencia": "lo creó (cobra S/ 128.00); debía rechazarlo"
+    },
+    {
+      "file": "pedidos/cantidad-mal.json",
+      "expected": "rechazar: lines[0]:stock, lines[1]:producto",
+      "ok": false,
+      "diferencia": "lo creó (cobra S/ 551.00); debía rechazarlo"
+    },
+    {
+      "file": "pedidos/precio-alterado.json",
+      "expected": "crear, cobra S/ 599.00",
+      "ok": false,
+      "diferencia": "cobra S/ 0.01; debía cobrar S/ 599.00"
+    }
+  ],
+  "verdict": "rechazar",
+  "exit_code": 1
+}
+(código de salida: 1)
+

@@ -1,0 +1,10 @@
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/cantidad-mal.json --origen ai
+ERROR pedido inválido: 2 problema(s)
+  - lines[0]: stock
+  - lines[1]: producto
+(código de salida: 1)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/precio-alterado.json --origen ai
+OK pedido válido: 1 línea(s), total S/ 599.00 (envío S/ 0.00)
+(código de salida: 0)
+

@@ -1,0 +1,8 @@
+PS lab14-empresariales-extra> git log --oneline --reverse 550c753..HEAD
+12edd2a fix(ai): paso 14.1 - filterProducts combina texto y categoria con Y (test:ai 27 -> 26 fallos)
+e05504b fix(ai): paso 14.2 - orderTotal usa el precio del catalogo e ignora line.price (test:ai 26 -> 24 fallos)
+66dfc7b fix(ai): paso 14.3 - validateOrder valida las lineas: vacio, producto, cantidad entera y stock (test:ai 24 -> 13 fallos)
+ad30552 fix(ai): paso 14.4 - createOrder revalida el pedido y recalcula subtotal, envio, total y unitPrice con el catalogo (test:ai 13 -> 6 fallos)
+e15eb55 fix(ai): paso 14.5 - useCheckout ya no reinicia el formulario al cambiar de paso (test:ai 6 -> 1 fallo)
+ed14755 fix(ai): paso 14.6 - useCheckout corta el doble envio con una ref (inFlight) en el hook (test:ai 1 -> 0 fallos)
+(código de salida: 0)
