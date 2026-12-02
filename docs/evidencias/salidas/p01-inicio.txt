@@ -1,0 +1,18 @@
+PS lab14-empresariales-extra> node -v
+v26.11.1
+(código de salida: 0)
+PS lab14-empresariales-extra> npm test
+> dae-s14-tienda-revisada-por-pruebas@0.1.0 test
+> vitest run --mode team
+ ❯ src/test/orderTotal.test.js (9 tests | 7 failed) 17ms
+ ❯ src/test/validateOrder.test.js (25 tests | 24 failed) 29ms
+ ❯ src/test/filterProducts.test.js (10 tests | 7 failed) 13ms
+ ❯ src/test/createOrder.test.js (12 tests | 10 failed) 14ms
+ ❯ src/test/useCheckout.test.jsx (18 tests | 14 failed) 34ms
+ ❯ src/test/Catalog.test.jsx (7 tests | 5 failed) 311ms
+ ❯ src/test/cli.test.js (6 tests | 5 failed) 719ms
+ ❯ src/test/App.test.jsx (4 tests | 2 failed) 429ms
+ ❯ src/test/Checkout.test.jsx (7 tests | 6 failed) 782ms
+ Test Files  9 failed (9)
+      Tests  80 failed | 18 passed (98)
+(código de salida: 1)
