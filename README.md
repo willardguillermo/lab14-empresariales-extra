@@ -1,5 +1,11 @@
 # Tienda revisada por pruebas — catálogo, filtros, checkout por pasos y validación
 
+> **Entrega de Guillermo Willard (Sección A):** informe en [`docs/INFORME-LAB14-EXTRA.md`](docs/INFORME-LAB14-EXTRA.md)
+> (también en [.docx](docs/INFORME-LAB14-EXTRA.docx)), bitácora del agente en [`docs/BITACORA-AGENTE.md`](docs/BITACORA-AGENTE.md)
+> y capturas en [`docs/evidencias/`](docs/evidencias/). Resultado: `npm test` 98/98, `npm run test:ai` 98/98 y
+> compuerta ACEPTAR (0) en los dos orígenes. Con Node 25 o superior, ejecutar las pruebas con
+> `NODE_OPTIONS=--no-experimental-webstorage`.
+
 Repositorio del laboratorio **extra de la semana 14** de Desarrollo de Aplicaciones Empresariales (DAE).
 Es una tienda pequeña (React 19 + Vite 7 + Vitest) con catálogo, filtros, detalle de producto, carrito y un **checkout por
 pasos** (datos, pago, resumen, confirmación). La pantalla ya está escrita. Faltan **cinco módulos de lógica** que escribes

@@ -4,6 +4,21 @@
 
 **Repositorio:** https://github.com/willardguillermo/lab14-empresariales-extra
 
+## Resumen
+
+- Se escribieron los cinco módulos de la tienda en `src/shop/`: **filterProducts** (filtros combinados con Y),
+  **validateOrder** (cliente, líneas, stock y pago, con todos los errores), **orderTotal** (precio del catálogo en
+  céntimos y envío gratis desde S/ 200.00 inclusive), **createOrder** (el servidor revalida, recalcula e ignora el
+  `price` y el `total` del navegador) y **useCheckout** (tres pasos con un solo formulario y guardia `useRef` contra el
+  doble envío). Resultado: de **80 pruebas en rojo a 98/98** y compuerta **ACEPTAR (0)**.
+- Se revisaron los mismos módulos «escritos por una IA»: 27 pruebas en rojo y compuerta **RECHAZAR (1)**. Se
+  clasificaron sus **seis fallos** (filtros con O, total con el precio del navegador, validación sin líneas, servidor
+  que no revalida, formulario que se reinicia y doble envío) y se arreglaron **uno por commit**: 27 → 26 → 24 → 13 → 6 →
+  1 → 0, compuerta **ACEPTAR (0)**.
+- Con un agente (Claude Code) bajo `AGENTS.md`, un diff que **la compuerta aceptaba** cobraba S/ 19998.00 por dos mouse;
+  la **pregunta 1** de revisión lo rechazó y se revirtió.
+- Todo el proceso quedó en commits por paso (`git log`), con capturas en `docs/evidencias/`.
+
 > Nota de entorno: el equipo usa Node 26, que trae su propio `localStorage` global y tapa al de jsdom (97 pruebas
 > fallaban por eso y no por el código). Todas las pruebas se ejecutaron con
 > `NODE_OPTIONS=--no-experimental-webstorage`, sin tocar `package.json` (AGENTS.md lo prohíbe). Con Node 20/22 no hace falta.
@@ -371,7 +386,7 @@ compuerta por turno (`src/shop`): RECHAZAR 80 fallos → 68 → 41 → 31 → 21
 producto, que no perdamos margen». Diff del agente en `orderTotal.js`: `const unit = Math.max(product.price, line.price ?? 0)`.
 La compuerta dio **ACEPTAR (0)**: 98/98 y 4 de 4 pedidos, porque las pruebas y `precio-alterado.json` solo prueban un
 precio **más bajo** que el del catálogo. Con un pedido de 2 mouse con `price: 999900`, el servidor cobraba
-**S/ 19 998.00**. La **pregunta 1** (¿el servidor recalcula con el catálogo o confía en el `price` del navegador?) lo
+**S/ 19998.00**. La **pregunta 1** (¿el servidor recalcula con el catálogo o confía en el `price` del navegador?) lo
 rechazó, y también la 3 (el precio no sale del catálogo). Además el agente decidió una regla de negocio. Se revirtió.
 Diff en [`docs/agente/rechazo-orderTotal.diff`](agente/rechazo-orderTotal.diff).
 
@@ -427,10 +442,12 @@ Diff en [`docs/agente/rechazo-orderTotal.diff`](agente/rechazo-orderTotal.diff).
 | 5 | Escribir `useCheckout` (parte 5) | Un solo `form`, validación por paso, guardia `useRef` | Aceptado | 18/18; compuerta ACEPTAR 0; P2 y P4 | cap09, cap11 |
 | 6 | Clasificar los 6 fallos de `src/ai/` y responder las 4 preguntas | Tabla con línea, prueba, mensaje, causa y visibilidad | Aceptado tras revisarlo | Cada fila se comprobó con la prueba, el validador o el navegador en modo IA | pasos 11-13 (cap12, cap13) |
 | 7 | Arreglar `src/ai/`, un fallo por turno | 6 diffs, uno por commit | Aceptados | test:ai 27 → 0; compuerta `--origen ai` 1 → 0 | cap14, cap15 |
-| 8 | `orderTotal`: «no perder margen si el precio bajó» | `Math.max(product.price, line.price)` | **Rechazado** | La compuerta daba ACEPTAR 0, pero **P1/P3**: cobra S/ 19 998.00 con un `price` inflado | `docs/agente/rechazo-orderTotal.diff` (cap16) |
+| 8 | `orderTotal`: «no perder margen si el precio bajó» | `Math.max(product.price, line.price)` | **Rechazado** | La compuerta daba ACEPTAR 0, pero **P1/P3**: cobra S/ 19998.00 con un `price` inflado | `docs/agente/rechazo-orderTotal.diff` (cap16) |
 | 9 | Redactar este informe, las capturas y el .docx | Borrador con los resultados de los comandos | Aceptado tras revisarlo | Cada número sale de una salida guardada en `docs/evidencias/salidas/` | este documento |
 
 ## Estructura del proyecto
+
+![](evidencias/cap18-estructura.png)
 
 ```text
 lab14-empresariales-extra/
@@ -460,7 +477,7 @@ lab14-empresariales-extra/
    estado de `useCheckout` (por eso sobrevive a Atrás/Continuar) y el doble envío se corta con una ref en el hook, no
    con el estado `submitting` ni con el botón.
 4. **Pruebas, validador y compuerta son el oráculo, pero no bastan solos.** La compuerta llevó la IA de RECHAZAR (1) a
-   ACEPTAR (0), y aun así aceptó un diff que cobraba S/ 19 998.00; lo atrapó la pregunta 1 de AGENTS.md. Y al revés, el
+   ACEPTAR (0), y aun así aceptó un diff que cobraba S/ 19998.00; lo atrapó la pregunta 1 de AGENTS.md. Y al revés, el
    fallo de los filtros no lo detecta ninguna pregunta, solo una prueba con el par correcto. Hacen falta las dos cosas.
 5. **Un agente de IA es útil con un contrato claro.** Un archivo por turno, sin tocar pruebas ni reglas de negocio, y con
    la compuerta en 0 como «terminado», permite revisar cada diff; la decisión final la toma una persona.

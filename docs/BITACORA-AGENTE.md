@@ -31,7 +31,7 @@ Diff propuesto (guardado en `docs/agente/rechazo-orderTotal.diff`):
 - `npm test -- orderTotal` → 9/9. `npm run compuerta` → **98/98, 4 de 4 pedidos, ACEPTAR (0)**. La prueba «ignora el
   precio que manda el navegador» solo manda un precio **más bajo** (`price: 1`) y `Math.max` lo descarta, así que pasa.
 - Pero `npm run validar -- docs/agente/precio-inflado.json` (2 mouse de S/ 59.00 con `price: 999900`) da
-  **total S/ 19 998.00**: el servidor vuelve a leer el `price` del navegador.
+  **total S/ 19998.00**: el servidor vuelve a leer el `price` del navegador.
 - **Pregunta 1 → No**: el servidor no recalcula solo con el catálogo; usa el `price` de la línea cuando es mayor.
   **Pregunta 3 → No**: el precio no sale del catálogo (y `createOrder` guardaría `unitPrice` 5900 con un total que no le
   corresponde). Además el agente **decidió una regla de negocio** (proteger el margen), cosa que AGENTS.md prohíbe.
