@@ -1,0 +1,12 @@
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/ok.json
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/email-malo.json
+OK pedido válido: 1 línea(s), total S/ 0.00 (envío S/ 0.00)
+(código de salida: 0)
+
+PS lab14-empresariales-extra> npm run validar --silent -- pedidos/no-existe.json
+No se pudo leer pedidos/no-existe.json: ENOENT: no such file or directory, open '/Users/nissidev/Proyectos/lab14-empresariales-extra/pedidos/no-existe.json'
+(código de salida: 2)
+

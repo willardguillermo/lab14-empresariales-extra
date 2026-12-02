@@ -81,3 +81,21 @@ Ratones y todos los Ratones se llaman «Mouse…»: los dos conjuntos son iguale
 ![](evidencias/cap03-filterProducts.png)
 ![](evidencias/cap04a-filtros-combinados.png)
 ![](evidencias/cap04b-filtros-mouse-teclados.png)
+
+## Paso 4 · El validador sin pantalla, antes de validar
+
+| Comando | Salida | Código |
+|---|---|---|
+| `npm run validar -- pedidos/ok.json` | OK pedido válido, total S/ 0.00 | 0 |
+| `npm run validar -- pedidos/email-malo.json` | OK pedido válido, total S/ 0.00 | 0 |
+| `npm run validar -- pedidos/no-existe.json` | No se pudo leer… | 2 |
+
+(En PowerShell el código se ve con `echo $LASTEXITCODE`; en zsh con `echo $?`.)
+
+- **0** = pedido válido · **1** = pedido inválido · **2** = no se pudo decidir (uso incorrecto, archivo ilegible o error
+  interno al calcular el total).
+- **¿Por qué `email-malo.json` se da por bueno?** Porque `validateOrder` todavía es el *stub* `return []`: una lista
+  vacía de errores significa «válido». El validador no sabe que la función no está escrita; solo confía en lo que le
+  devuelve. Por eso un código 0 no prueba nada si el oráculo está vacío (y el total sale 0 porque `orderTotal` tampoco existe).
+
+![](evidencias/cap05-validador-sin-validar.png)
