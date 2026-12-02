@@ -4,7 +4,7 @@ export function filterProducts(products, { query = "", category = "all", maxPric
     const byQuery = q === "" || p.name.toLowerCase().includes(q);
     const byCategory = category === "all" || category === "" || p.category === category;
     const byPrice = maxPrice === null || p.price <= maxPrice;
-    const matchesFilters = q !== "" && category !== "all" ? byQuery || byCategory : byQuery && byCategory;
-    return matchesFilters && byPrice;
+    // Fix 1: every active filter must hold (AND), also when there is text and a category at the same time.
+    return byQuery && byCategory && byPrice;
   });
 }
