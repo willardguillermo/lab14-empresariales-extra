@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { orderTotal } from "./orderTotal.js";
 import { validateOrder } from "./validateOrder.js";
 
@@ -14,11 +14,7 @@ export function useCheckout({ lines, catalog, createOrder }) {
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
 
-  // Cada paso arranca limpio.
-  useEffect(() => {
-    setForm(EMPTY_FORM);
-    setErrors({});
-  }, [step]);
+  // Fix 5: no effect resets the form when the step changes; what was typed lives in `form` for all steps.
 
   const toOrder = () => ({
     customer: { name: form.name, email: form.email, phone: form.phone, address: form.address },
@@ -42,6 +38,7 @@ export function useCheckout({ lines, catalog, createOrder }) {
 
   const back = () => {
     const i = STEPS.indexOf(step);
+    setErrors({});
     if (i <= 0) return;
     setError(null);
     setStep(STEPS[i - 1]);
